@@ -25,7 +25,7 @@ ktor = "3.4.2"
 material3 = "1.10.0-alpha05"
 materialIconsExtended = "1.7.3"
 navigationCompose = "2.9.2"
-reduxKotlinThreadsafe = "0.6.1"
+reduxKotlin = "1.0.0-alpha06"
 
 [libraries]
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
@@ -65,7 +65,7 @@ ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "kto
 
 material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
-redux-kotlin-threadsafe = { module = "org.reduxkotlin:redux-kotlin-threadsafe", version.ref = "reduxKotlinThreadsafe" }
+redux-kotlin-bundle-compose = { module = "org.reduxkotlin:redux-kotlin-bundle-compose", version.ref = "reduxKotlin" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

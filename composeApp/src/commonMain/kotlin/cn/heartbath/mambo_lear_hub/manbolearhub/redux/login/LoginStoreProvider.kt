@@ -4,7 +4,7 @@ import cn.heartbath.mambo_lear_hub.manbolearhub.repository.auth.AuthRepository
 import cn.heartbath.mambo_lear_hub.manbolearhub.repository.login.LoginRepository
 import org.reduxkotlin.Store
 import org.reduxkotlin.applyMiddleware
-import org.reduxkotlin.threadsafe.createThreadSafeStore
+import org.reduxkotlin.concurrent.createConcurrentStore
 
 object LoginStoreProvider {
     fun create(
@@ -17,7 +17,7 @@ object LoginStoreProvider {
             authRepository = authRepository
         )
 
-        return createThreadSafeStore(
+        return createConcurrentStore(
             reducer = loginReducer,
             preloadedState = LoginState(),
             enhancer = applyMiddleware(middleware)
