@@ -1,108 +1,61 @@
 package cn.heartbath.mambo_lear_hub.manbolearhub.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.paint
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import cn.heartbath.mambo_lear_hub.manbolearhub.constants.CommonColors
+import cn.heartbath.mambo_lear_hub.manbolearhub.components.liquidglass.LiquidBottomTab
+import cn.heartbath.mambo_lear_hub.manbolearhub.components.liquidglass.LiquidBottomTabs
 import cn.heartbath.mambo_lear_hub.manbolearhub.ui.ManBoMainTabType
 import cn.heartbath.mambo_lear_hub.manbolearhub.ui.TabDisplayItem
+import com.kyant.backdrop.Backdrop
 
 @Composable
 internal fun BottomNavigationBar(
     items: List<TabDisplayItem>,
     currentTab: ManBoMainTabType,
     onItemClick: (TabDisplayItem) -> Unit,
+    backdrop: Backdrop,
     modifier: Modifier = Modifier
 ) {
-    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val barShape = RoundedCornerShape(34.dp)
-    val itemShape = RoundedCornerShape(22.dp)
+    val isLightTheme = !isSystemInDarkTheme()
+    val contentColor = if (isLightTheme) Color.Black else Color.White
+    val iconColorFilter = ColorFilter.tint(contentColor)
+    val selectedTabIndex = rememberUpdatedState(items.indexOfFirst { it.tab == currentTab })
 
-    Row(
+    LiquidBottomTabs(
+        selectedTabIndex = { selectedTabIndex.value },
+        onTabSelected = { index -> onItemClick(items[index]) },
+        backdrop = backdrop,
+        tabsCount = items.size,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, bottom = bottom + 6.dp)
-            .shadow(12.dp, barShape)
-            .clip(barShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        CommonColors.BottomBarGradientTop,
-                        CommonColors.BottomBarGradientBottom
-                    )
-                )
-            )
-            .border(1.dp, CommonColors.BottomBarBorder, barShape)
-            .padding(7.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .navigationBarsPadding()
+            .padding(horizontal = 36.dp)
     ) {
         items.forEach { item ->
-            val selected = currentTab == item.tab
-            val itemColor = if (selected) {
-                CommonColors.BottomBarItemSelected
-            } else {
-                CommonColors.BottomBarItemUnselected
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .defaultMinSize(minHeight = 42.dp)
-                    .clip(itemShape)
-                    .background(
-                        if (selected) CommonColors.BottomBarItemSelectedBg
-                        else CommonColors.BackgroundWhite.copy(alpha = 0f)
-                    )
-                    .selectable(
-                        selected = selected,
-                        onClick = { onItemClick(item) },
-                        role = Role.Tab
-                    )
-                    .padding(vertical = 5.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = item.icon,
-                    contentDescription = null, // ���免与文本重复朗读
-                    modifier = Modifier
-                        .size(18.dp)
-                        .clearAndSetSemantics { }, // 清掉图标自身语义
-                    tint = itemColor
+            LiquidBottomTab(onClick = { onItemClick(item) }) {
+                Box(
+                    Modifier
+                        .size(28.dp)
+                        .paint(rememberVectorPainter(item.icon), colorFilter = iconColorFilter)
                 )
-                Text(
-                    text = item.label,
-                    fontSize = 10.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = itemColor,
-                    maxLines = 1
+                BasicText(
+                    item.label,
+                    style = TextStyle(contentColor, 12.sp)
                 )
             }
         }

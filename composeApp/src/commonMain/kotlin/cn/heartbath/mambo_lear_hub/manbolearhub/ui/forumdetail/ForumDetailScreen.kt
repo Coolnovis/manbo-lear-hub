@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,11 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.heartbath.mambo_lear_hub.manbolearhub.constants.CommonColors
 import cn.heartbath.mambo_lear_hub.manbolearhub.viewmodel.forumdetail.ForumDetailViewModel
-import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
-import coil3.svg.SvgDecoder
 import org.koin.compose.koinInject
 
 @Composable
@@ -35,15 +35,13 @@ internal fun ForumDetailScreen(
     onBackToHome: () -> Unit,
     viewModel: ForumDetailViewModel = koinInject(),
 ) {
-    val state by viewModel.forumDetailState.collectAsState()
+    // 入场动画结束后再更新详情内容，避免列表测量与切页动画重叠。
+    val state by viewModel.forumDetailState.collectAsStateWithLifecycle(
+        minActiveState = Lifecycle.State.RESUMED
+    )
     val uiModel = state.forumDetailUIModel
 
-    val platformContext = LocalPlatformContext.current
-    val imageLoader = remember {
-        ImageLoader.Builder(platformContext)
-            .components { add(SvgDecoder.Factory()) }
-            .build()
-    }
+    val imageLoader = SingletonImageLoader.get(LocalPlatformContext.current)
 
     val tabTitles = uiModel.header.tabList.map { it.title }
         .ifEmpty { listOf("最新", "精华", "热门") }
