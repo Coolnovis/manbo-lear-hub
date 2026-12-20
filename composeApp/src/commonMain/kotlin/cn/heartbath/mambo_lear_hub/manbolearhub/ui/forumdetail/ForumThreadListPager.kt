@@ -56,49 +56,41 @@ internal fun ForumThreadListPager(
 ) {
     val forumDetailUiModel = state.forumDetailUIModel
 
-    when {
-        state.isThreadsLoading && forumDetailUiModel.threadList.isEmpty() -> {
-            return Box(
-                modifier = modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+    HorizontalPager(
+        state = pagerState,
+        modifier = modifier.fillMaxSize()
+    ) { pageIndex ->
+        val forumThreadListForPage = forumDetailUiModel.threadDataMap[pageIndex]
+            ?: if (pageIndex == forumDetailUiModel.selectedTabIndex) forumDetailUiModel.threadList else emptyList()
+
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                CircularProgressIndicator(color = CommonColors.PrimaryBlue)
+                items(
+                    items = forumThreadListForPage,
+                    key = { forumThreadItem -> "${pageIndex}_${forumThreadItem.threadId ?: forumThreadItem.threadUrl}" }
+                ) { forumThreadItem ->
+                    ForumThreadItem(
+                        forumThreadItem = forumThreadItem,
+                        imageLoader = imageLoader
+                    )
+                }
             }
-        }
 
-        state.isError && forumDetailUiModel.threadList.isEmpty() -> {
-            Box(
-                modifier = modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = state.errorMessage ?: "加载失败",
-                    color = CommonColors.Meta,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        }
+            if (forumThreadListForPage.isEmpty()) {
+                when {
+                    state.isForumLoading || pageIndex in state.loadingTabs -> {
+                        CircularProgressIndicator(color = CommonColors.PrimaryBlue)
+                    }
 
-        else -> {
-            HorizontalPager(
-                state = pagerState,
-                modifier = modifier.fillMaxSize()
-            ) { pageIndex ->
-                val forumThreadListForPage = forumDetailUiModel.threadDataMap[pageIndex]
-                    ?: if (pageIndex == forumDetailUiModel.selectedTabIndex) forumDetailUiModel.threadList else emptyList()
-
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(
-                        items = forumThreadListForPage,
-                        key = { forumThreadItem -> "${pageIndex}_${forumThreadItem.threadId ?: forumThreadItem.threadUrl}" }
-                    ) { forumThreadItem ->
-                        ForumThreadItem(
-                            forumThreadItem = forumThreadItem,
-                            imageLoader = imageLoader
+                    state.isError && pageIndex == forumDetailUiModel.selectedTabIndex -> {
+                        Text(
+                            text = state.errorMessage ?: "加载失败",
+                            color = CommonColors.Meta,
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }

@@ -5,7 +5,10 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -19,14 +22,16 @@ import kotlinx.serialization.Serializable
 @Composable
 internal fun ManBoLearHubNavGraph() {
     val navController = rememberNavController()
+    val transitionOffsetPx = with(LocalDensity.current) { 96.dp.roundToPx() }
+    val navTransitions = remember(transitionOffsetPx) { AppNavTransitions(transitionOffsetPx) }
 
     NavHost(
         navController = navController,
         startDestination = AppRoute.Main,
-        enterTransition = AppNavTransitions.enter,
-        exitTransition = AppNavTransitions.exit,
-        popEnterTransition = AppNavTransitions.popEnter,
-        popExitTransition = AppNavTransitions.popExit
+        enterTransition = navTransitions.enter,
+        exitTransition = navTransitions.exit,
+        popEnterTransition = navTransitions.popEnter,
+        popExitTransition = navTransitions.popExit
     ) {
         composable<AppRoute.Main> {
             MainScreen(

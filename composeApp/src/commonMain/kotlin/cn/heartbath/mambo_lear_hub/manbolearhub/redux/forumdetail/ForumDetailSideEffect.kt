@@ -55,26 +55,29 @@ object ForumDetailSideEffect {
 
                     is ForumDetailAction.ForumThreadsFetch -> {
                         val targetPosition = action.position
-                        val tab = store.state.forumDetailUIModel.header.tabList.getOrNull(targetPosition)
+                        val state = store.state
+                        val tab = state.forumDetailUIModel.header.tabList.getOrNull(targetPosition)
                         val path = tab?.linkUrl
 
-                        if (path.isNullOrBlank()) {
-                            store.dispatch(ForumDetailAction.ForumThreadsLoad(targetPosition, emptyList()))
-                        } else {
-                            store.dispatch(ForumDetailAction.ForumThreadsLoading(targetPosition))
-                            scope.launch {
-                                runCatching { repository.fetchForumThreads(path) }
-                                    .onSuccess { list ->
-                                        store.dispatch(ForumDetailAction.ForumThreadsLoad(targetPosition, list))
-                                    }
-                                    .onFailure { e ->
-                                        store.dispatch(
-                                            ForumDetailAction.ForumThreadsError(
-                                                position = targetPosition,
-                                                message = e.message ?: "帖子列表加载失败"
+                        if (targetPosition !in state.loadingTabs) {
+                            if (path.isNullOrBlank()) {
+                                store.dispatch(ForumDetailAction.ForumThreadsLoad(targetPosition, emptyList()))
+                            } else {
+                                store.dispatch(ForumDetailAction.ForumThreadsLoading(targetPosition))
+                                scope.launch {
+                                    runCatching { repository.fetchForumThreads(path) }
+                                        .onSuccess { list ->
+                                            store.dispatch(ForumDetailAction.ForumThreadsLoad(targetPosition, list))
+                                        }
+                                        .onFailure { e ->
+                                            store.dispatch(
+                                                ForumDetailAction.ForumThreadsError(
+                                                    position = targetPosition,
+                                                    message = e.message ?: "帖子列表加载失败"
+                                                )
                                             )
-                                        )
-                                    }
+                                        }
+                                }
                             }
                         }
                     }

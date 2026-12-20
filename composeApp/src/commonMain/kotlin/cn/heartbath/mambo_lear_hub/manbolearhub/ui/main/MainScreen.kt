@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,8 @@ import cn.heartbath.mambo_lear_hub.manbolearhub.ui.circle.CircleScreen
 import cn.heartbath.mambo_lear_hub.manbolearhub.ui.home.HomeScreen
 import cn.heartbath.mambo_lear_hub.manbolearhub.ui.profile.ProfileScreen
 import cn.heartbath.mambo_lear_hub.manbolearhub.viewmodel.ManBoLearHubViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import org.koin.compose.koinInject
 
 @Composable
@@ -39,6 +42,7 @@ internal fun MainScreen(
 ) {
     val selectedTab by viewModel.selectedTab.collectAsState()
     var isBarVisible by remember { mutableStateOf(true) }
+    val backdrop = rememberLayerBackdrop()
 
     Scaffold(
         containerColor = Color.White,
@@ -49,19 +53,26 @@ internal fun MainScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (selectedTab) {
-                ManBoMainTabType.HOME -> HomeScreen(
-                    modifier = Modifier.fillMaxSize(),
-                    navigateToForumDetail = navigateToForumDetail,
-                    onScrollDirectionChanged = { scrollingDown ->
-                        isBarVisible = !scrollingDown
-                    }
-                )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .layerBackdrop(backdrop)
+                    .background(Color.White)
+            ) {
+                when (selectedTab) {
+                    ManBoMainTabType.HOME -> HomeScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        navigateToForumDetail = navigateToForumDetail,
+                        onScrollDirectionChanged = { scrollingDown ->
+                            isBarVisible = !scrollingDown
+                        }
+                    )
 
-                ManBoMainTabType.CIRCLE -> CircleScreen()
-                ManBoMainTabType.PROFILE -> ProfileScreen(
-                    onLoginClick = navigateToLoginScreen
-                )
+                    ManBoMainTabType.CIRCLE -> CircleScreen()
+                    ManBoMainTabType.PROFILE -> ProfileScreen(
+                        onLoginClick = navigateToLoginScreen
+                    )
+                }
             }
 
             AnimatedVisibility(
@@ -73,7 +84,8 @@ internal fun MainScreen(
                 BottomNavigationBar(
                     items = TabDisplayItems,
                     currentTab = selectedTab,
-                    onItemClick = { viewModel.onTabSelected(it.tab) }
+                    onItemClick = { viewModel.onTabSelected(it.tab) },
+                    backdrop = backdrop
                 )
             }
         }

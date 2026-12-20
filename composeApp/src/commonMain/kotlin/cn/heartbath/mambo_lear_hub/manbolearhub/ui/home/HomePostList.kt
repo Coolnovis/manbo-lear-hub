@@ -18,9 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cn.heartbath.mambo_lear_hub.manbolearhub.constants.CommonColors
 import cn.heartbath.mambo_lear_hub.manbolearhub.model.home.HomeUIModel
-import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
-import coil3.svg.SvgDecoder
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
@@ -30,12 +29,7 @@ internal fun HomePostList(
     postList: List<HomeUIModel.PostItem>,
     onScrollDirectionChanged: (Boolean) -> Unit = {}
 ) {
-    val platformContext = LocalPlatformContext.current
-    val imageLoader = remember {
-        ImageLoader.Builder(platformContext)
-            .components { add(SvgDecoder.Factory()) }
-            .build()
-    }
+    val imageLoader = SingletonImageLoader.get(LocalPlatformContext.current)
 
     val listState = rememberLazyListState()
     var lastIndex by remember { mutableIntStateOf(0) }
